@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { Bot, Database, Github, Sun, Moon, KeyRound, LogIn, LogOut, User as UserIcon } from "lucide-vue-next";
+import { Database, Github, Sun, Moon, KeyRound, LogIn, LogOut, User as UserIcon } from "lucide-vue-next";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useThemeStore } from "@/stores/themeStore";
 import { useAuthStore } from "@/stores/authStore";
@@ -38,10 +38,7 @@ function handleKeyClick() {
       <div class="flex items-center justify-between h-16">
         <!-- Logo and Brand -->
         <div class="flex items-center gap-6">
-          <RouterLink to="/" class="flex items-center gap-2.5 group">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-              <Bot class="w-5 h-5" />
-            </div>
+          <RouterLink to="/" class="flex items-center">
             <div>
               <span class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Atlas <span class="text-indigo-600 dark:text-indigo-400">AI</span></span>
               <span class="hidden sm:inline-block ml-2 px-2 py-0.5 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 dark:bg-indigo-950/70 dark:text-indigo-300 dark:border-indigo-800/60">

@@ -2,7 +2,6 @@
 import { ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import {
-  Bot,
   LogIn,
   UserPlus,
   AlertCircle,
@@ -92,11 +91,6 @@ async function handleSubmit() {
       >
         <!-- Brand Header -->
         <div class="text-center mb-6">
-          <div
-            class="inline-flex w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 items-center justify-center text-white shadow-lg shadow-indigo-500/25 mb-3"
-          >
-            <Bot class="w-6 h-6" />
-          </div>
           <div class="flex items-center justify-center gap-2 mb-1">
             <h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
               Atlas <span class="text-indigo-600 dark:text-indigo-400">AI</span>

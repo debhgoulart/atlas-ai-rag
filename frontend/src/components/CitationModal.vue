@@ -20,13 +20,13 @@ const emit = defineEmits<{
       class="bg-white dark:bg-black rounded-2xl border border-slate-200 dark:border-zinc-850 shadow-2xl max-w-lg w-full overflow-hidden flex flex-col max-h-[85vh]"
     >
       <!-- Header -->
-      <div class="px-6 py-4 border-b border-slate-100 dark:border-zinc-900 flex items-center justify-between bg-slate-50/50 dark:bg-zinc-950">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 dark:bg-zinc-900 dark:border-zinc-800 dark:text-indigo-400 flex items-center justify-center">
+      <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 dark:border-zinc-900 flex items-center justify-between bg-slate-50/50 dark:bg-zinc-950 gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 dark:bg-zinc-900 dark:border-zinc-800 dark:text-indigo-400 flex items-center justify-center shrink-0">
             <FileText class="w-4 h-4" />
           </div>
-          <div>
-            <h3 class="text-sm font-semibold text-slate-900 dark:text-white truncate max-w-xs">
+          <div class="min-w-0">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white truncate">
               {{ citation.document_name }}
             </h3>
             <span class="text-xs text-slate-400 dark:text-zinc-500">Fonte Documental Auditada</span>
@@ -35,14 +35,16 @@ const emit = defineEmits<{
 
         <button
           @click="emit('close')"
-          class="p-1 text-slate-400 hover:text-slate-600 dark:text-zinc-400 dark:hover:text-white rounded-lg transition-colors cursor-pointer"
+          type="button"
+          class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-400 hover:text-slate-600 dark:text-zinc-400 dark:hover:text-white rounded-lg transition-colors cursor-pointer shrink-0"
+          aria-label="Fechar citação"
         >
           <X class="w-5 h-5" />
         </button>
       </div>
 
       <!-- Content -->
-      <div class="p-6 overflow-y-auto space-y-4">
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4">
         <!-- Badges row -->
         <div class="flex items-center gap-2">
           <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60">

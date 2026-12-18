@@ -31,12 +31,12 @@ function handleSend() {
 </script>
 
 <template>
-  <div class="p-4 bg-white dark:bg-black border-t border-slate-200 dark:border-zinc-850 transition-colors">
+  <div class="p-2.5 sm:p-4 bg-white dark:bg-black border-t border-slate-200 dark:border-zinc-850 transition-colors shrink-0">
     <div class="max-w-4xl mx-auto space-y-2">
       <!-- Unconfigured Key Warning Banner -->
       <div
         v-if="!credentialStore.isValid"
-        class="flex items-center justify-between px-4 py-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl text-xs text-amber-800 dark:text-amber-300"
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl text-xs text-amber-800 dark:text-amber-300"
       >
         <div class="flex items-center gap-2">
           <KeyRound class="w-4 h-4 shrink-0" />
@@ -47,7 +47,7 @@ function handleSend() {
         <button
           @click="credentialStore.openModal()"
           type="button"
-          class="px-2.5 py-1 font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition-colors cursor-pointer shrink-0 ml-3"
+          class="self-start sm:self-auto px-3 py-1.5 font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition-colors cursor-pointer shrink-0"
         >
           Configurar Chave
         </button>

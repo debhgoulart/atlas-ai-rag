@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, watch, nextTick } from "vue";
+import { ref, onMounted, onUnmounted, computed, watch, nextTick } from "vue";
 import { useRoute, RouterLink } from "vue-router";
 import {
   ArrowLeft,
   Files,
   MessageSquare,
-  Bot,
   BrainCircuit,
   Database,
   Info,
+  PanelLeftOpen,
+  PanelLeftClose,
+  Plus,
 } from "lucide-vue-next";
 import { useKnowledgeBaseStore } from "@/stores/knowledgeBaseStore";
 import { useChatStore } from "@/stores/chatStore";
@@ -29,11 +31,50 @@ const activeTab = ref<"documents" | "chat">("documents");
 const selectedCitation = ref<CitationItem | null>(null);
 const messageContainer = ref<HTMLDivElement | null>(null);
 
+const DESKTOP_BREAKPOINT = 1024;
+const isDesktopViewport = () =>
+  typeof window !== "undefined" ? window.innerWidth >= DESKTOP_BREAKPOINT : true;
+
+const lastIsDesktop = ref<boolean>(isDesktopViewport());
+const isSidebarOpen = ref<boolean>(lastIsDesktop.value);
+
+function handleResize() {
+  const desktop = isDesktopViewport();
+  if (desktop !== lastIsDesktop.value) {
+    lastIsDesktop.value = desktop;
+    isSidebarOpen.value = desktop;
+  }
+}
+
+function handleKeydown(e: KeyboardEvent) {
+  if (e.key === "Escape") {
+    if (selectedCitation.value) {
+      selectedCitation.value = null;
+      return;
+    }
+    if (isSidebarOpen.value && !isDesktopViewport()) {
+      isSidebarOpen.value = false;
+    }
+  }
+}
+
+function toggleSidebar() {
+  isSidebarOpen.value = !isSidebarOpen.value;
+}
+
 onMounted(async () => {
+  window.addEventListener("resize", handleResize);
+  window.addEventListener("keydown", handleKeydown);
+
   if (kbId.value) {
     await kbStore.selectKnowledgeBase(kbId.value);
     await chatStore.fetchSessions(kbId.value);
   }
+});
+
+onUnmounted(() => {
+  window.removeEventListener("resize", handleResize);
+  window.removeEventListener("keydown", handleKeydown);
 });
 
 watch(
@@ -66,10 +107,16 @@ async function handleSendMessage(content: string) {
 
 async function handleSelectSession(sessionId: string) {
   await chatStore.selectSession(kbId.value, sessionId);
+  if (!isDesktopViewport()) {
+    isSidebarOpen.value = false;
+  }
 }
 
 async function handleCreateSession() {
   await chatStore.createSession(kbId.value);
+  if (!isDesktopViewport()) {
+    isSidebarOpen.value = false;
+  }
 }
 
 async function handleDeleteSession(sessionId: string) {
@@ -78,7 +125,7 @@ async function handleDeleteSession(sessionId: string) {
 </script>
 
 <template>
-  <div class="flex-1 flex flex-col h-[calc(100vh-64px)] overflow-hidden">
+  <div class="flex-1 flex flex-col h-[calc(100dvh-64px)] overflow-hidden">
     <!-- Base Not Found State -->
     <div
       v-if="!kbStore.isLoading && !kbStore.currentKnowledgeBase"
@@ -105,19 +152,20 @@ async function handleDeleteSession(sessionId: string) {
     <!-- Normal Loaded State -->
     <template v-else>
       <!-- Subheader: Navigation & Title -->
-      <div class="bg-white dark:bg-black border-b border-slate-200 dark:border-zinc-850 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 shrink-0 transition-colors">
-      <div class="flex items-center gap-3">
+      <div class="bg-white dark:bg-black border-b border-slate-200 dark:border-zinc-850 px-3 sm:px-6 py-2.5 sm:py-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 shrink-0 transition-colors">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
         <RouterLink
           to="/"
-          class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-zinc-900 rounded-lg transition-colors cursor-pointer"
+          class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-zinc-900 rounded-lg transition-colors cursor-pointer shrink-0"
           title="Voltar para as bases"
+          aria-label="Voltar para as bases"
         >
           <ArrowLeft class="w-5 h-5" />
         </RouterLink>
 
-        <div>
-          <h1 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <span>{{ kbStore.currentKnowledgeBase?.name || "Carregando Base..." }}</span>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+            {{ kbStore.currentKnowledgeBase?.name || "Carregando Base..." }}
           </h1>
           <p class="text-xs text-slate-500 dark:text-zinc-400 line-clamp-1">
             {{ kbStore.currentKnowledgeBase?.description || "Base de conhecimento sem descrição." }}
@@ -126,30 +174,30 @@ async function handleDeleteSession(sessionId: string) {
       </div>
 
       <!-- Tab Switcher -->
-      <div class="flex items-center bg-slate-100 dark:bg-zinc-900 p-1 rounded-xl border border-slate-200 dark:border-zinc-800 transition-colors">
+      <div class="flex items-center w-full sm:w-auto bg-slate-100 dark:bg-zinc-900 p-1 rounded-xl border border-slate-200 dark:border-zinc-800 transition-colors">
         <button
           @click="activeTab = 'documents'"
           :class="[
-            'flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer',
+            'flex-1 sm:flex-initial justify-center flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
             activeTab === 'documents'
               ? 'bg-white dark:bg-black text-indigo-600 dark:text-indigo-400 shadow-2xs'
               : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white',
           ]"
         >
-          <Files class="w-4 h-4" />
+          <Files class="w-4 h-4 shrink-0" />
           <span>Documentos ({{ kbStore.documents.length }})</span>
         </button>
 
         <button
           @click="activeTab = 'chat'"
           :class="[
-            'flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer',
+            'flex-1 sm:flex-initial justify-center flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
             activeTab === 'chat'
               ? 'bg-white dark:bg-black text-indigo-600 dark:text-indigo-400 shadow-2xs'
               : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white',
           ]"
         >
-          <MessageSquare class="w-4 h-4" />
+          <MessageSquare class="w-4 h-4 shrink-0" />
           <span>Chat Inteligente</span>
         </button>
       </div>
@@ -180,28 +228,62 @@ async function handleDeleteSession(sessionId: string) {
     </div>
 
     <!-- Tab 2: Conversational RAG Chat View -->
-    <div v-else class="flex-1 flex overflow-hidden">
-      <!-- Sessions Sidebar -->
+    <div v-else class="flex-1 flex overflow-hidden relative min-w-0">
+      <!-- Sessions Sidebar (Collapsible on Desktop, Slide-over Drawer on Mobile/Tablet) -->
       <ChatSidebar
         :sessions="chatStore.sessions"
         :active-session-id="chatStore.currentSession?.id || null"
         :is-loading="chatStore.isLoadingSessions"
+        :is-open="isSidebarOpen"
         @select="handleSelectSession"
         @create="handleCreateSession"
         @delete="handleDeleteSession"
+        @close="isSidebarOpen = false"
       />
 
       <!-- Chat Dialogue Area -->
-      <div class="flex-1 flex flex-col bg-slate-50/50 dark:bg-black h-full overflow-hidden transition-colors">
+      <div class="flex-1 min-w-0 flex flex-col bg-slate-50/50 dark:bg-black h-full overflow-hidden transition-colors">
+        <!-- Chat Action Bar (Toggle Conversations Menu + Quick New Chat on Mobile) -->
+        <div class="px-3 sm:px-6 py-2 border-b border-slate-200/80 dark:border-zinc-850 bg-white/80 dark:bg-black/80 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <button
+              @click="toggleSidebar"
+              type="button"
+              :aria-expanded="isSidebarOpen"
+              aria-controls="chat-sessions-sidebar"
+              :aria-label="isSidebarOpen ? 'Ocultar menu de conversas' : 'Abrir menu de conversas'"
+              class="min-h-[38px] inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-indigo-600 bg-slate-100/80 hover:bg-slate-200/70 dark:text-zinc-200 dark:hover:text-white dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200/80 dark:border-zinc-800 transition-colors cursor-pointer shrink-0"
+            >
+              <PanelLeftClose v-if="isSidebarOpen" class="w-4 h-4" />
+              <PanelLeftOpen v-else class="w-4 h-4" />
+              <span>Conversas</span>
+            </button>
+
+            <span class="text-xs font-medium text-slate-500 dark:text-zinc-400 truncate">
+              {{ chatStore.currentSession?.title || "Nova conversa" }}
+            </span>
+          </div>
+
+          <button
+            @click="handleCreateSession"
+            type="button"
+            class="lg:hidden min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-950 border border-indigo-200/80 dark:border-indigo-800/60 transition-colors cursor-pointer shrink-0"
+            aria-label="Iniciar nova conversa"
+          >
+            <Plus class="w-3.5 h-3.5" />
+            <span>Nova</span>
+          </button>
+        </div>
+
         <!-- Messages Stream -->
         <div
           ref="messageContainer"
-          class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col"
+          class="flex-1 overflow-y-auto px-3 py-4 sm:p-6 flex flex-col"
         >
           <!-- Empty State: No messages yet -->
           <div
             v-if="!chatStore.currentSession?.messages || chatStore.currentSession.messages.length === 0"
-            class="m-auto text-center max-w-md p-8"
+            class="m-auto text-center max-w-md p-6 sm:p-8"
           >
             <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center mx-auto mb-4 shadow-md shadow-indigo-500/20">
               <BrainCircuit class="w-7 h-7" />
@@ -220,7 +302,7 @@ async function handleDeleteSession(sessionId: string) {
           </div>
 
           <!-- Message Bubbles -->
-          <div v-else class="space-y-2">
+          <div v-else class="space-y-2 max-w-4xl mx-auto w-full">
             <MessageBubble
               v-for="msg in chatStore.currentSession.messages"
               :key="msg.id"
@@ -233,9 +315,6 @@ async function handleDeleteSession(sessionId: string) {
               v-if="chatStore.isThinking"
               class="flex items-center gap-3 my-4 mr-auto max-w-md animate-in fade-in"
             >
-              <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                <Bot class="w-4 h-4" />
-              </div>
               <div class="bg-white dark:bg-zinc-950 border border-slate-200/90 dark:border-zinc-800 rounded-2xl px-4 py-3 text-xs text-slate-500 dark:text-zinc-400 flex items-center gap-2 shadow-xs">
                 <span class="flex gap-1">
                   <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce"></span>

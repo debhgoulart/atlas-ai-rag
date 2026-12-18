@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { marked } from "marked";
-import { Bot, User, FileText, Zap, Clock } from "lucide-vue-next";
+import { User, FileText, Zap, Clock } from "lucide-vue-next";
 import type { ChatMessage, CitationItem } from "@/types";
 
 const props = defineProps<{
@@ -28,34 +28,26 @@ function formatSimilarity(score: number): string {
 <template>
   <div
     :class="[
-      'flex gap-3 max-w-4xl w-full my-4',
+      'flex gap-2.5 sm:gap-3 max-w-4xl w-full my-3 sm:my-4 min-w-0',
       message.role === 'user' ? 'ml-auto justify-end' : 'mr-auto justify-start',
     ]"
   >
-    <!-- Assistant Avatar -->
-    <div
-      v-if="message.role === 'assistant'"
-      class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-xs"
-    >
-      <Bot class="w-4 h-4" />
-    </div>
-
     <!-- Bubble Body -->
     <div
       :class="[
-        'rounded-2xl px-5 py-4 transition-all max-w-[85%] sm:max-w-[75%]',
+        'rounded-2xl px-3.5 py-3 sm:px-5 sm:py-4 transition-all min-w-0 break-words',
         message.role === 'user'
-          ? 'bg-indigo-600 text-white rounded-tr-xs shadow-xs'
-          : 'bg-white dark:bg-zinc-950 border border-slate-200/90 dark:border-zinc-850 text-slate-800 dark:text-zinc-100 rounded-tl-xs shadow-xs',
+          ? 'max-w-[88%] sm:max-w-[75%] bg-indigo-600 text-white rounded-tr-xs shadow-xs'
+          : 'max-w-[94%] sm:max-w-[85%] bg-white dark:bg-zinc-950 border border-slate-200/90 dark:border-zinc-850 text-slate-800 dark:text-zinc-100 rounded-tl-xs shadow-xs',
       ]"
     >
       <!-- Message Content -->
       <div
         v-if="message.role === 'assistant'"
-        class="prose prose-slate dark:prose-invert prose-sm max-w-none leading-relaxed prose-pre:bg-slate-900 dark:prose-pre:bg-black dark:prose-pre:border dark:prose-pre:border-zinc-850 prose-pre:text-slate-100"
+        class="prose prose-slate dark:prose-invert prose-sm max-w-full break-words leading-relaxed prose-pre:max-w-full prose-pre:overflow-x-auto prose-pre:bg-slate-900 dark:prose-pre:bg-black dark:prose-pre:border dark:prose-pre:border-zinc-850 prose-pre:text-slate-100"
         v-html="renderedContent"
       ></div>
-      <div v-else class="text-sm leading-relaxed whitespace-pre-wrap">
+      <div v-else class="text-sm leading-relaxed whitespace-pre-wrap break-words">
         {{ message.content }}
       </div>
 
@@ -73,11 +65,11 @@ function formatSimilarity(score: number): string {
             :key="idx"
             @click="emit('open-citation', cit)"
             type="button"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-50 hover:bg-indigo-50 dark:bg-zinc-900 dark:hover:bg-zinc-850 border border-slate-200 hover:border-indigo-200 dark:border-zinc-800 dark:hover:border-zinc-700 text-slate-700 hover:text-indigo-700 dark:text-zinc-300 dark:hover:text-indigo-300 transition-colors cursor-pointer group"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-50 hover:bg-indigo-50 dark:bg-zinc-900 dark:hover:bg-zinc-850 border border-slate-200 hover:border-indigo-200 dark:border-zinc-800 dark:hover:border-zinc-700 text-slate-700 hover:text-indigo-700 dark:text-zinc-300 dark:hover:text-indigo-300 transition-colors cursor-pointer group max-w-full"
           >
-            <FileText class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
-            <span class="max-w-[160px] truncate">[{{ idx + 1 }}] {{ cit.document_name }}</span>
-            <span class="text-[10px] text-indigo-600 dark:text-indigo-400 font-mono">({{ formatSimilarity(cit.similarity_score) }})</span>
+            <FileText class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" />
+            <span class="max-w-[130px] sm:max-w-[180px] truncate">[{{ idx + 1 }}] {{ cit.document_name }}</span>
+            <span class="text-[10px] text-indigo-600 dark:text-indigo-400 font-mono shrink-0">({{ formatSimilarity(cit.similarity_score) }})</span>
           </button>
         </div>
       </div>
