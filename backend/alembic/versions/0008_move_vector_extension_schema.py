@@ -35,14 +35,24 @@ def upgrade() -> None:
                 JOIN pg_namespace n ON n.oid = e.extnamespace
                 WHERE e.extname = 'vector' AND n.nspname = 'public'
             ) THEN
-                ALTER EXTENSION vector SET SCHEMA extensions;
+                BEGIN
+                    ALTER EXTENSION vector SET SCHEMA extensions;
+                EXCEPTION
+                    WHEN insufficient_privilege THEN
+                        NULL;
+                END;
             END IF;
 
             IF position('extensions' in current_setting('search_path')) = 0 THEN
-                EXECUTE format(
-                    'ALTER ROLE %I SET search_path TO "$user", public, extensions',
-                    current_user
-                );
+                BEGIN
+                    EXECUTE format(
+                        'ALTER ROLE %I SET search_path TO "$user", public, extensions',
+                        current_user
+                    );
+                EXCEPTION
+                    WHEN insufficient_privilege THEN
+                        NULL;
+                END;
                 PERFORM set_config('search_path', '"$user", public, extensions', false);
             END IF;
         END $$
@@ -61,7 +71,12 @@ def downgrade() -> None:
                 JOIN pg_namespace n ON n.oid = e.extnamespace
                 WHERE e.extname = 'vector' AND n.nspname = 'extensions'
             ) THEN
-                ALTER EXTENSION vector SET SCHEMA public;
+                BEGIN
+                    ALTER EXTENSION vector SET SCHEMA public;
+                EXCEPTION
+                    WHEN insufficient_privilege THEN
+                        NULL;
+                END;
             END IF;
         END $$
         """
